@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jamshaid Iqbal Honda Shop</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #e8edf5;
+    padding: 15px;
+}
+.container {
+    max-width: 650px;
+    margin: auto;
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+}
+.shop-name {
+    text-align: center;
+    font-size: 27px;
+    font-weight: bold;
+    color: #123456;
+    border-bottom: 3px solid #123456;
+    padding-bottom: 12px;
+}
+.subtitle {
+    text-align: center;
+    font-size: 18px;
+}
+input {
+    width: 100%;
+    padding: 11px;
+    margin: 6px 0;
+    box-sizing: border-box;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    font-size: 16px;
+}
+.item {
+    background: #edf3f8;
+    padding: 12px;
+    margin: 12px 0;
+    border-radius: 8px;
+}
+button {
+    width: 100%;
+    padding: 13px;
+    margin: 7px 0;
+    background: #087bdb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+}
+.delete {
+    background: #dc3545;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    font-size: 13px;
+}
+th, td {
+    border: 1px solid #555;
+    padding: 8px 3px;
+    text-align: center;
+}
+th {
+    background: #123456;
+    color: white;
+}
+.total {
+    text-align: center;
+    background: #d8f5dc;
+    padding: 14px;
+    margin-top: 15px;
+    font-size: 21px;
+    font-weight: bold;
+}
+@media print {
+    body {
+        background: white;
+        padding: 0;
+    }
+    .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 5px;
+    }
+    .no-print {
+        display: none !important;
+    }
+    .shop-name {
+        color: black;
+        border-bottom: 2px solid black;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- دکان کا نام پرنٹ میں بھی آئے گا -->
+<div class="shop-name">
+JAMSHAID IQBAL<br>
+HONDA SHOP
+</div>
+
+<div class="subtitle">
+<b>SALES BILL / خریداری بل</b>
+</div>
+
+<div class="no-print">
+<label>گاہک کا نام:</label>
+<input id="customer" placeholder="Customer Name Jamshaid Iqbal
+
+<label>تاریخ:</label>
+<input type="date" id="date">
+
+<h3>سامان کی تفصیل</h3>
+<div id="items"></div>
+
+<button onclick="addItem()">+ نیا سامان شامل کریں</button>
+</div>
+
+<div id="printArea">
+
+<p><b>Customer Name:</b> <span id="showCustomer">---</span></p>
+<p><b>Date:</b> <span id="showDate">---</span></p>
+
+<table>
+<thead>
+<tr>
+<th>نمبر</th>
+<th>سامان کا نام</th>
+<th>قیمت</th>
+<th>تعداد</th>
+<th>کل قیمت</th>
+</tr>
+</thead>
+<tbody id="billRows"></tbody>
+</table>
+
+<div class="total">
+TOTAL AMOUNT<br>
+Rs. <span id="grandTotal">0.00</span>
+</div>
+
+<p style="text-align:center;margin-top:30px">
+Thank You For Shopping!<br>
+<b>JAMSHAID IQBAL HONDA SHOP</b>
+</p>
+
+</div>
+
+<div class="no-print">
+<button onclick="window.print()">🖨️ PRINT BILL</button>
+</div>
+
+</div>
+
+<script>
+let count = 0;
+
+function addItem() {
+    count++;
+
+    let div = document.createElement("div");
+    div.className = "item";
+
+    div.innerHTML = `
+    <b>سامان نمبر ${count}</b>
+
+    <input class="product" placeholder="سامان کا نام">
+
+    <input class="price" type="number"
+    min="0" step="0.01" placeholder="ایک کی قیمت">
+
+    <input class="qty" type="number"
+    min="1" step="1" value="1" placeholder="تعداد">
+
+    <p>الگ کل قیمت: Rs. <span class="subtotal">0.00</span></p>
+
+    <button class="delete" onclick="
+    this.parentElement.remove();
+    calculate();">حذف کریں</button>
+    `;
+
+    document.getElementById("items").appendChild(div);
+
+    div.querySelectorAll("input").forEach(input => {
+        input.addEventListener("input", calculate);
+    });
+
+    calculate();
+}
+
+function calculate() {
+    let total = 0;
+    let html = "";
+
+    document.querySelectorAll(".item").forEach((item, i) => {
+        let name = item.querySelector(".product").value || "---";
+        let price = Number(item.querySelector(".price").value) || 0;
+        let qty = Number(item.querySelector(".qty").value) || 0;
+
+        let sub = price * qty;
+        total += sub;
+
+        item.querySelector(".subtotal").innerText = sub.toFixed(2);
+
+        html += `
+        <tr>
+        <td>${i+1}</td>
+        <td>${escapeHTML(name)}</td>
+        <td>${price.toFixed(2)}</td>
+        <td>${qty}</td>
+        <td>${sub.toFixed(2)}</td>
+        </tr>`;
+    });
+
+    document.getElementById("billRows").innerHTML = html;
+    document.getElementById("grandTotal").innerText = total.toFixed(2);
+
+    document.getElementById("showCustomer").innerText =
+    document.getElementById("customer").value || "---";
+
+    document.getElementById("showDate").innerText =
+    document.getElementById("date").value || "---";
+}
+
+function escapeHTML(str) {
+    return str.replace(/[&<>"']/g, c => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+    })[c]);
+}
+
+document.getElementById("customer").addEventListener("input", calculate);
+document.getElementById("date").addEventListener("input", calculate);
+
+document.getElementById("date").value =
+new Date().toISOString().split("T")[0];
+
+addItem();
+addItem();
+addItem();
+</script>
+
+</body>
+</html>
